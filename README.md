@@ -44,7 +44,7 @@ Activating the workflow creates the Salesforge webhook. Deactivating the workflo
 
 - Contact: Create one contact, or Create Many (1 to 100 contacts in one request). Each contact needs a first name and an email or LinkedIn URL. Create Many also needs a tag on every contact.
 - Label: Get Many Primebox labels.
-- Sequence: Get Many, and Add Contacts. Add Contacts works for legacy and multichannel sequences.
+- Sequence: Get Many, and Add Contacts.
 - Thread: Get Many, and Update Label. Update Label works for email threads and LinkedIn-only threads.
 
 ## Credentials

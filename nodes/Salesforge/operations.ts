@@ -153,13 +153,7 @@ async function listSequences(
 	workspaceId: string,
 	itemIndex: number,
 ): Promise<IDataObject[]> {
-	const sequenceType = context.getNodeParameter('sequenceType', itemIndex, 'all') as string;
-	const qs: IDataObject = {};
-	if (sequenceType === 'legacy' || sequenceType === 'multichannel') {
-		qs.type = sequenceType;
-	}
-
-	return listResource(context, workspaceId, '/sequences', itemIndex, qs);
+	return listResource(context, workspaceId, '/sequences', itemIndex);
 }
 
 async function addContacts(

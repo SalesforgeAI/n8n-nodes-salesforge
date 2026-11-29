@@ -270,19 +270,6 @@ const sequenceFields: INodeProperties[] = [
 		displayOptions: show('sequence', 'addContacts'),
 		description: 'IDs of the contacts to add to the sequence',
 	},
-	{
-		displayName: 'Type',
-		name: 'sequenceType',
-		type: 'options',
-		options: [
-			{ name: 'All', value: 'all' },
-			{ name: 'Legacy', value: 'legacy' },
-			{ name: 'Multichannel', value: 'multichannel' },
-		],
-		default: 'all',
-		displayOptions: show('sequence', 'getAll'),
-		description: 'Which sequences to return',
-	},
 ];
 
 const threadFields: INodeProperties[] = [
