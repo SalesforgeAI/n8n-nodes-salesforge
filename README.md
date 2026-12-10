@@ -36,7 +36,7 @@ The trigger listens for one event. Add another Salesforge Trigger for each addit
 - Negative Reply
 - Positive Reply
 
-Leave Sequence ID empty to receive events for the whole workspace. Set it to receive events for one sequence.
+Leave Filters empty to receive events for the whole workspace. Add the Sequence ID filter to receive events for one sequence.
 
 Activating the workflow creates the Salesforge webhook. Deactivating the workflow deletes it. Turn the workflow off and on again after changing the event or sequence.
 

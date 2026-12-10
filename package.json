@@ -1,6 +1,6 @@
 {
     "name": "n8n-nodes-salesforge",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "description": "n8n community node for Salesforge sequences, contacts, threads, and Primebox labels",
     "license": "MIT",
     "homepage": "https://www.salesforge.ai",

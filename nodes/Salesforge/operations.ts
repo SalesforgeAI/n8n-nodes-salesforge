@@ -181,8 +181,12 @@ async function listThreads(
 	workspaceId: string,
 	itemIndex: number,
 ): Promise<IDataObject[]> {
-	const search = text(context.getNodeParameter('search', itemIndex, '') as string);
-	const sequenceIds = stringList(context.getNodeParameter('sequenceIds', itemIndex, []) as string[]);
+	const filters = context.getNodeParameter('filters', itemIndex, {}) as {
+		search?: string;
+		sequenceIds?: string[];
+	};
+	const search = text(filters.search);
+	const sequenceIds = stringList(filters.sequenceIds);
 	const qs: IDataObject = {};
 	if (search !== '') {
 		qs.q = search;
@@ -230,16 +234,24 @@ async function listResource(
 }
 
 function readContactFields(context: IExecuteFunctions, itemIndex: number): ContactFields {
+	const additionalFields = context.getNodeParameter('additionalFields', itemIndex, {}) as {
+		lastName?: string;
+		company?: string;
+		position?: string;
+		tags?: string[];
+		tagIds?: string[];
+		customVars?: CustomVarCollection;
+	};
 	return {
 		firstName: context.getNodeParameter('firstName', itemIndex) as string,
-		lastName: context.getNodeParameter('lastName', itemIndex, '') as string,
+		lastName: additionalFields.lastName,
 		email: context.getNodeParameter('email', itemIndex, '') as string,
 		linkedinUrl: context.getNodeParameter('linkedinUrl', itemIndex, '') as string,
-		company: context.getNodeParameter('company', itemIndex, '') as string,
-		position: context.getNodeParameter('position', itemIndex, '') as string,
-		tags: context.getNodeParameter('tags', itemIndex, []) as string[],
-		tagIds: context.getNodeParameter('tagIds', itemIndex, []) as string[],
-		customVars: context.getNodeParameter('customVars', itemIndex, {}) as CustomVarCollection,
+		company: additionalFields.company,
+		position: additionalFields.position,
+		tags: additionalFields.tags,
+		tagIds: additionalFields.tagIds,
+		customVars: additionalFields.customVars,
 	};
 }
 

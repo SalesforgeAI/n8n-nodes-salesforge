@@ -70,12 +70,21 @@ export class SalesforgeTrigger implements INodeType {
 					'Event that starts this workflow. A Salesforge webhook receives one event type, so add another Salesforge Trigger for each additional event. Turn the workflow off and on again after changing this.',
 			},
 			{
-				displayName: 'Sequence ID',
-				name: 'sequenceId',
-				type: 'string',
-				default: '',
-				description:
-					'Receive events for this sequence only. Leave empty to receive events for every sequence in the workspace. Turn the workflow off and on again after changing this.',
+				displayName: 'Filters',
+				name: 'filters',
+				type: 'collection',
+				placeholder: 'Add Filter',
+				default: {},
+				options: [
+					{
+						displayName: 'Sequence ID',
+						name: 'sequenceId',
+						type: 'string',
+						default: '',
+						description:
+							'Receive events for this sequence only. Leave empty to receive events for every sequence in the workspace. Turn the workflow off and on again after changing this.',
+					},
+				],
 			},
 		],
 	};
@@ -198,8 +207,8 @@ function selectedEvent(context: IHookFunctions): string {
 }
 
 function selectedSequenceId(context: IHookFunctions): string {
-	const sequenceId = context.getNodeParameter('sequenceId', '') as string;
-	return sequenceId.trim();
+	const filters = context.getNodeParameter('filters', {}) as { sequenceId?: string };
+	return (filters.sequenceId ?? '').trim();
 }
 
 function requiredWebhookUrl(context: IHookFunctions): string {

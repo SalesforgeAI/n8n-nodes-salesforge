@@ -128,24 +128,67 @@ function show(resourceName: string, operationName: string | string[]): INodeProp
 	};
 }
 
-function contactValues(mode: 'create' | 'createMany'): INodeProperties[] {
-	const tagDescription =
-		mode === 'createMany'
-			? 'Tag names to apply. Each contact needs a tag name or a tag ID.'
-			: 'Tag names to apply. Leave empty and Salesforge adds a date tag.';
+const customVarsField: INodeProperties = {
+	displayName: 'Custom Variables',
+	name: 'customVars',
+	type: 'fixedCollection',
+	placeholder: 'Add Variable',
+	typeOptions: { multipleValues: true },
+	default: {},
+	options: [
+		{
+			displayName: 'Variable',
+			name: 'variable',
+			values: [
+				{
+					displayName: 'Name',
+					name: 'name',
+					type: 'string',
+					default: '',
+				},
+				{
+					displayName: 'Value',
+					name: 'value',
+					type: 'string',
+					default: '',
+				},
+			],
+		},
+	],
+};
 
+function tagField(mode: 'create' | 'createMany'): INodeProperties {
+	return {
+		displayName: 'Tags',
+		name: 'tags',
+		type: 'string',
+		typeOptions: { multipleValues: true },
+		default: [],
+		description:
+			mode === 'createMany'
+				? 'Tag names to apply. Each contact needs a tag name or a tag ID.'
+				: 'Tag names to apply. Leave empty and Salesforge adds a date tag.',
+	};
+}
+
+const tagIdsField: INodeProperties = {
+	displayName: 'Tag Names or IDs',
+	name: 'tagIds',
+	type: 'multiOptions',
+	typeOptions: { loadOptionsMethod: 'getTags' },
+	default: [],
+	description:
+		'Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
+};
+
+// Required identity fields stay on the form. Optional contact fields live in Additional Fields.
+function contactValues(mode: 'create' | 'createMany'): INodeProperties[] {
 	return [
 		{
 			displayName: 'First Name',
 			name: 'firstName',
 			type: 'string',
 			required: true,
-			default: '',
-		},
-		{
-			displayName: 'Last Name',
-			name: 'lastName',
-			type: 'string',
 			default: '',
 		},
 		{
@@ -163,70 +206,73 @@ function contactValues(mode: 'create' | 'createMany'): INodeProperties[] {
 			default: '',
 			description: 'LinkedIn profile URL. Provide an email, a LinkedIn URL, or both.',
 		},
-		{
-			displayName: 'Company',
-			name: 'company',
-			type: 'string',
-			default: '',
-		},
-		{
-			displayName: 'Position',
-			name: 'position',
-			type: 'string',
-			default: '',
-		},
-		{
-			displayName: 'Tags',
-			name: 'tags',
-			type: 'string',
-			typeOptions: { multipleValues: true },
-			default: [],
-			description: tagDescription,
-		},
-		{
-			displayName: 'Tag Names or IDs',
-			name: 'tagIds',
-			type: 'multiOptions',
-			typeOptions: { loadOptionsMethod: 'getTags' },
-			default: [],
-			description:
-				'Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>',
-		},
-		{
-			displayName: 'Custom Variables',
-			name: 'customVars',
-			type: 'fixedCollection',
-			placeholder: 'Add Variable',
-			typeOptions: { multipleValues: true },
-			default: {},
-			options: [
-				{
-					displayName: 'Variable',
-					name: 'variable',
-					values: [
-						{
-							displayName: 'Name',
-							name: 'name',
-							type: 'string',
-							default: '',
-						},
-						{
-							displayName: 'Value',
-							name: 'value',
-							type: 'string',
-							default: '',
-						},
-					],
-				},
-			],
-		},
+		...(mode === 'createMany'
+			? [
+					{
+						displayName: 'Last Name',
+						name: 'lastName',
+						type: 'string',
+						default: '',
+					} satisfies INodeProperties,
+					{
+						displayName: 'Company',
+						name: 'company',
+						type: 'string',
+						default: '',
+					} satisfies INodeProperties,
+					{
+						displayName: 'Position',
+						name: 'position',
+						type: 'string',
+						default: '',
+					} satisfies INodeProperties,
+					tagField('createMany'),
+					tagIdsField,
+					customVarsField,
+				]
+			: []),
 	];
 }
 
-const contactFields: INodeProperties[] = contactValues('create').map((field) => ({
-	...field,
-	displayOptions: show('contact', 'create'),
-}));
+const additionalContactFields: INodeProperties[] = [
+	{
+		displayName: 'Company',
+		name: 'company',
+		type: 'string',
+		default: '',
+	},
+	customVarsField,
+	{
+		displayName: 'Last Name',
+		name: 'lastName',
+		type: 'string',
+		default: '',
+	},
+	{
+		displayName: 'Position',
+		name: 'position',
+		type: 'string',
+		default: '',
+	},
+	tagIdsField,
+	tagField('create'),
+];
+
+const contactFields: INodeProperties[] = [
+	...contactValues('create').map((field) => ({
+		...field,
+		displayOptions: show('contact', 'create'),
+	})),
+	{
+		displayName: 'Additional Fields',
+		name: 'additionalFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: show('contact', 'create'),
+		options: additionalContactFields,
+	},
+];
 
 const createManyFields: INodeProperties[] = [
 	{
@@ -274,21 +320,29 @@ const sequenceFields: INodeProperties[] = [
 
 const threadFields: INodeProperties[] = [
 	{
-		displayName: 'Search',
-		name: 'search',
-		type: 'string',
-		default: '',
+		displayName: 'Filters',
+		name: 'filters',
+		type: 'collection',
+		placeholder: 'Add Filter',
+		default: {},
 		displayOptions: show('thread', 'getAll'),
-		description: 'Text to match against threads. Leave empty to skip this filter.',
-	},
-	{
-		displayName: 'Sequence IDs',
-		name: 'sequenceIds',
-		type: 'string',
-		typeOptions: { multipleValues: true },
-		default: [],
-		displayOptions: show('thread', 'getAll'),
-		description: 'Return threads from these sequences only. Leave empty for every sequence.',
+		options: [
+			{
+				displayName: 'Search',
+				name: 'search',
+				type: 'string',
+				default: '',
+				description: 'Text to match against threads. Leave empty to skip this filter.',
+			},
+			{
+				displayName: 'Sequence IDs',
+				name: 'sequenceIds',
+				type: 'string',
+				typeOptions: { multipleValues: true },
+				default: [],
+				description: 'Return threads from these sequences only. Leave empty for every sequence.',
+			},
+		],
 	},
 	{
 		displayName: 'Thread ID',
